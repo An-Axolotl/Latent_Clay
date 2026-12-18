@@ -1,0 +1,17 @@
+# large / regenerable
+cyl/data/
+cyl/runs/
+cyl/out/
+results/
+gen/
+*.npy
+*.pt
+*.log
+__pycache__/
+# local backups and development-only scripts
+*_v[0-9]*.py
+sidebyside.py
+refsheet.py
+featsheet.py
+featsheet4.py
+pairsheet.py

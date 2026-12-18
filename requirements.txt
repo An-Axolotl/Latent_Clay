@@ -1,0 +1,8 @@
+torch>=2.3
+diffusers>=0.30
+transformers>=4.44
+numpy
+scipy
+scikit-image
+trimesh
+pillow
