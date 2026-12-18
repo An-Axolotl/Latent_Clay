@@ -6,7 +6,7 @@ Text prompt → diffusion → watertight, 3D-printable vase.
   <img src="assets/prompt_to_print.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
 </p>
 
-*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The GIF replays that sample's actual run.
+*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run ([MP4](assets/prompt_to_print.mp4)).
 
 <p align="center">
   <img src="assets/examples.png" width="900" alt="Example prompts and generated vases">
@@ -64,7 +64,7 @@ cyl/
   render.py      preview renderer
   gallery.py, export_pick.py, evalgen.py, ...   batch, export, evaluation
 prompts.py, clipscore.py                        eval prompts, CLIP scores
-figure10.py, make_gif.py, assets/               README media
+figure10.py, video/, assets/                   README media
 ```
 
 ## License
