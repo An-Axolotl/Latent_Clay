@@ -12,6 +12,12 @@ Text prompt → diffusion → watertight, 3D-printable vase.
   <img src="assets/examples.png" width="900" alt="Example prompts and generated vases">
 </p>
 
+Designs being printed, in transparent blue, white silk and mahogany wood PLA:
+
+<p align="center">
+  <img src="assets/printing_now.png" width="900" alt="Three generated vases rendered in transparent blue, white silk and mahogany wood filament">
+</p>
+
 ## How it works
 
 - **Representation:** each vase is a 10 × 128 × 128 cylinder map over height and angle. Its channels are radius, colour, wall mask, interior colour and outer shell.
