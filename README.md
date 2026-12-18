@@ -61,11 +61,18 @@ The released model (`r3`) was trained for 15k steps at batch size 48 on 50,000 g
 pip install -r requirements.txt
 cd cyl
 python generate.py "white sphere orb with horizontal slices" --n 4 --out gen   # PNG + GLB + STL per sample
-python gallery.py --prompts ../results/prompts100.json --out ../results/gallery100 --cols 10
-python export_pick.py ../results/gallery100 9 --height_mm 200                   # STL/GLB of one gallery vase
+python gallery.py --out ../results/gallery                                       # 50 built-in prompts; --prompts list.json for your own
+python export_pick.py ../results/gallery 9 --height_mm 200                      # STL/GLB of one gallery vase
 ```
 
-Checkpoints (`cyl/runs/*/ckpt.pt`, about 2 GB each) and generated data are not stored in the repository. To train from scratch:
+Pretrained weights (r3, EMA UNet, 506 MB) are attached to the [v1.0 release](https://github.com/An-Axolotl/prompt-2-diffusion-ceramics-generation/releases/tag/v1.0). The CLIP text encoder (`openai/clip-vit-large-patch14`) downloads automatically.
+
+```bash
+mkdir -p cyl/runs/r3
+gh release download v1.0 -R An-Axolotl/prompt-2-diffusion-ceramics-generation -p vase_r3_ema.pt -O cyl/runs/r3/ckpt.pt
+```
+
+Generated training data is not stored in the repository. To train from scratch:
 
 ```bash
 python makedata.py 50000 data/v3
