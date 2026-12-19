@@ -1,6 +1,7 @@
 """Replay the printed sample (gallery50 #11, r2 checkpoint, batch seed 17) and save, per denoising step,
 the noisy map, the predicted clean map and a mesh of the predicted vase; plus the final printed mesh.
-  python video/stage1_replay.py <work_dir>"""
+  python video/stage1_replay.py <work_dir>
+r2 weights: mkdir -p cyl/runs/r2 && gh release download v1.0 -R An-Axolotl/prompt-2-diffusion-ceramics-generation -p vase_r2_ema.pt -O cyl/runs/r2/ckpt.pt"""
 import os, sys, ast, re, numpy as np, torch
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "cyl"))
