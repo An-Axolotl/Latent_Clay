@@ -3,10 +3,10 @@
 Text prompt → diffusion → watertight, 3D-printable vase.
 
 <p align="center">
-  <img src="assets/prompt_to_print.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
+  <img src="assets/prompt_to_print_v2.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
 </p>
 
-*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run and ends on the printed vases ([MP4](assets/prompt_to_print.mp4)).
+*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run and ends on the printed vases ([MP4](assets/prompt_to_print_v2.mp4)).
 
 <p align="center">
   <img src="assets/examples.png" width="900" alt="Example prompts and generated vases">
