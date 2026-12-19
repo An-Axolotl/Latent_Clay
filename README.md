@@ -17,6 +17,12 @@ Text prompt → diffusion → watertight, 3D-printable vase.
   <br><em>Real vases made from prompt2diffusion-ceramics.</em>
 </p>
 
+<p align="center">
+  <img src="assets/prompt_design_print.gif" width="49%" alt="Prompt, generated design and 3D print of a squat round vase">
+  <img src="assets/printed_squat_vase.jpg" width="36.7%" alt="3D-printed squat round vase in translucent blue">
+  <br><em>"Oatmeal stoneware squat round vase with a wide mouth": prompt, design and print (translucent blue filament, infill visible).</em>
+</p>
+
 ## How it works
 
 - **Representation:** each vase is a 10 × 128 × 128 cylinder map over height and angle. Its channels are radius, colour, wall mask, interior colour and outer shell.
