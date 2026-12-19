@@ -1,8 +1,9 @@
 """Compose the README video (1280x720, 30 fps) from stage-1 maps and stage-2 renders, then encode MP4 + GIF.
-  python video/stage3_compose.py <work_dir> <print_photo.jpg> <out_basename> [real_vases.jpg]"""
+  python video/stage3_compose.py <work_dir> <out_basename> <real_vases.jpg>
+GIF: renders share one palette; the closing photo is a single frame with its own palette (needs gifsicle)."""
 import os, sys, subprocess, shutil, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-work, photo, outb = sys.argv[1:4]; real = sys.argv[4] if len(sys.argv) > 4 else None
+work, outb, real = sys.argv[1:4]
 W, H, FPS = 1280, 720, 30
 BG = (255, 255, 255); INK = (28, 28, 30); SUB = (120, 120, 124); RULE = (214, 214, 218)
 FD = "/usr/share/fonts/truetype/noto/"
@@ -115,26 +116,8 @@ def s4(k):
 for k in range(len(turn)): emit(s4(k), 1)
 bounds.append(len(frames))
 
-# ---- scene 5: design next to the print, slow push-in
-ph = Image.open(photo).convert("RGB")
-PH = 520; ph = ph.resize((int(ph.width * PH / ph.height), PH), Image.LANCZOS)
-def s5(t):
-    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
-    label(d, (64, 56), "Design")
-    xr = W // 2 + 40; label(d, (xr, 56), "3D print")
-    v = rgba(f"{work}/r_turn/{turn[0]}", 560); im.paste(v, (W // 4 - 280 + 20, 95), v)
-    z = 1 + 0.05 * t; pw, phh = int(ph.width * z), int(ph.height * z)
-    p = ph.resize((pw, phh), Image.LANCZOS).crop(((pw - ph.width) // 2, (phh - ph.height) // 2, (pw - ph.width) // 2 + ph.width, (phh - ph.height) // 2 + ph.height))
-    m = Image.new("L", p.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, p.width - 1, p.height - 1), 14, fill=255)
-    im.paste(p, (xr + (W - xr - 64 - p.width) // 2, 110), m)
-    d.text((64, H - 70), "printed in PLA on a Bambu Lab P1S, no repair needed", font=f_cap, fill=SUB)
-    return im
-N5 = 110
-for k in range(N5): emit(s5(k / N5))
-
-# ---- scene 6 (optional): photo of real printed vases, full frame
-if real:
-    bounds.append(len(frames))
+# ---- scene 5: photo of the real printed vases, full frame
+if True:
     rp = Image.open(real).convert("RGB"); RH = H - 170
     rp = rp.resize((int(rp.width * RH / rp.height), RH), Image.LANCZOS)   # whole photo, no crop
     m6 = Image.new("L", rp.size, 0); ImageDraw.Draw(m6).rounded_rectangle((0, 0, rp.width - 1, rp.height - 1), 14, fill=255)
@@ -144,7 +127,7 @@ if real:
         im.paste(rp, (x0, 88), m6)
         d.text((x0, 88 + RH + 16), "real vases made from prompt2diffusion-ceramics", font=f_cap, fill=SUB)
         return im
-    emit(s6(0), 150)   # held still: a push-in on a photo bloats the GIF ~3x
+    emit(s6(0), 150)   # held still
 
 # crossfades at scene boundaries
 XF = 10; out = list(frames)
@@ -156,7 +139,15 @@ tmp = f"{work}/frames"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 for k, f in enumerate(out): f.save(f"{tmp}/{k:04d}.png")
 run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 run("-framerate", str(FPS), "-i", f"{tmp}/%04d.png", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", outb + ".mp4")
-vf = "fps=15,scale=800:-1:flags=lanczos"
-run("-i", outb + ".mp4", "-vf", vf + ",palettegen=max_colors=128:stats_mode=diff", f"{work}/pal.png")
-run("-i", outb + ".mp4", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", outb + ".gif")
+# GIF part A: everything up to the end of the last crossfade, one shared palette
+cut = bounds[-1] + XF // 2; partA = f"{work}/gifA"; shutil.rmtree(partA, ignore_errors=True); os.makedirs(partA)
+for k in range(cut): os.symlink(f"{tmp}/{k:04d}.png", f"{partA}/{k:04d}.png")
+vf = "fps=15,scale=760:-1:flags=lanczos"
+run("-framerate", str(FPS), "-i", f"{partA}/%04d.png", "-vf", vf + ",palettegen=max_colors=160:stats_mode=diff", f"{work}/pal.png")
+run("-framerate", str(FPS), "-i", f"{partA}/%04d.png", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle", f"{work}/A.gif")
+# part B: the held photo as one frame with its own 256-colour palette, so it is not posterised
+run("-i", f"{tmp}/{cut:04d}.png", "-vf", "scale=760:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a", f"{work}/B.gif")
+hold = (len(out) - cut) * 100 // FPS
+with open(outb + ".gif", "wb") as fo:
+    subprocess.run([os.environ.get("GIFSICLE", "gifsicle"), "--loopcount=forever", f"{work}/A.gif", f"-d{hold}", f"{work}/B.gif"], stdout=fo, check=True)
 print(len(out), "frames", f"{len(out) / FPS:.1f}s", {e: os.path.getsize(outb + e) // 1024 for e in (".mp4", ".gif")}, "KB")
