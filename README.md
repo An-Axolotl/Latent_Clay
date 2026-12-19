@@ -1,6 +1,6 @@
 # Prompt-to-Diffusion Ceramics Generation
 
-Text prompt → diffusion → watertight, 3D-printable vase.
+Text prompt 2 biffusion >> 3D-printable vase 
 
 <p align="center">
   <img src="assets/prompt_to_print_v2.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
