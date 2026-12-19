@@ -6,16 +6,15 @@ Text prompt → diffusion → watertight, 3D-printable vase.
   <img src="assets/prompt_to_print.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
 </p>
 
-*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run ([MP4](assets/prompt_to_print.mp4)).
+*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run and ends on the printed vases ([MP4](assets/prompt_to_print.mp4)).
 
 <p align="center">
   <img src="assets/examples.png" width="900" alt="Example prompts and generated vases">
 </p>
 
-Designs being printed, in transparent blue, white silk and mahogany wood PLA:
-
 <p align="center">
-  <img src="assets/printing_now.png" width="900" alt="Three generated vases rendered in transparent blue, white silk and mahogany wood filament">
+  <img src="assets/real_vases.jpg" width="900" alt="Four 3D-printed vases generated from text prompts">
+  <br><em>Real vases made from prompt2diffusion-ceramics.</em>
 </p>
 
 ## How it works

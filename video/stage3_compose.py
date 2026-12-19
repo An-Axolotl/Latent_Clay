@@ -1,8 +1,8 @@
 """Compose the README video (1280x720, 30 fps) from stage-1 maps and stage-2 renders, then encode MP4 + GIF.
-  python video/stage3_compose.py <work_dir> <print_photo.jpg> <out_basename>"""
+  python video/stage3_compose.py <work_dir> <print_photo.jpg> <out_basename> [real_vases.jpg]"""
 import os, sys, subprocess, shutil, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-work, photo, outb = sys.argv[1:4]
+work, photo, outb = sys.argv[1:4]; real = sys.argv[4] if len(sys.argv) > 4 else None
 W, H, FPS = 1280, 720, 30
 BG = (255, 255, 255); INK = (28, 28, 30); SUB = (120, 120, 124); RULE = (214, 214, 218)
 FD = "/usr/share/fonts/truetype/noto/"
@@ -132,6 +132,20 @@ def s5(t):
 N5 = 110
 for k in range(N5): emit(s5(k / N5))
 
+# ---- scene 6 (optional): photo of real printed vases, full frame
+if real:
+    bounds.append(len(frames))
+    rp = Image.open(real).convert("RGB"); RH = H - 170
+    rp = rp.resize((int(rp.width * RH / rp.height), RH), Image.LANCZOS)   # whole photo, no crop
+    m6 = Image.new("L", rp.size, 0); ImageDraw.Draw(m6).rounded_rectangle((0, 0, rp.width - 1, rp.height - 1), 14, fill=255)
+    def s6(t):
+        im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
+        x0 = (W - rp.width) // 2; label(d, (x0, 52), "Real vases")
+        im.paste(rp, (x0, 88), m6)
+        d.text((x0, 88 + RH + 16), "real vases made from prompt2diffusion-ceramics", font=f_cap, fill=SUB)
+        return im
+    emit(s6(0), 150)   # held still: a push-in on a photo bloats the GIF ~3x
+
 # crossfades at scene boundaries
 XF = 10; out = list(frames)
 for b in bounds:
@@ -143,6 +157,6 @@ for k, f in enumerate(out): f.save(f"{tmp}/{k:04d}.png")
 run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 run("-framerate", str(FPS), "-i", f"{tmp}/%04d.png", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", outb + ".mp4")
 vf = "fps=15,scale=800:-1:flags=lanczos"
-run("-i", outb + ".mp4", "-vf", vf + ",palettegen=max_colors=160:stats_mode=diff", f"{work}/pal.png")
-run("-i", outb + ".mp4", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle", outb + ".gif")
+run("-i", outb + ".mp4", "-vf", vf + ",palettegen=max_colors=128:stats_mode=diff", f"{work}/pal.png")
+run("-i", outb + ".mp4", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", outb + ".gif")
 print(len(out), "frames", f"{len(out) / FPS:.1f}s", {e: os.path.getsize(outb + e) // 1024 for e in (".mp4", ".gif")}, "KB")
