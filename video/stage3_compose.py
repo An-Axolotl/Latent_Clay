@@ -1,5 +1,6 @@
 """Compose the README video (1280x720, 30 fps) from stage-1 maps and stage-2 renders, then encode MP4 + GIF.
-  python video/stage3_compose.py <work_dir> <out_basename> <real_vases.jpg>"""
+  python video/stage3_compose.py <work_dir> <out_basename> <real_vases.jpg>
+GIF: renders share one palette; the closing photo is a single frame with its own palette (needs gifsicle)."""
 import os, sys, subprocess, shutil, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 work, outb, real = sys.argv[1:4]
@@ -138,8 +139,15 @@ tmp = f"{work}/frames"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 for k, f in enumerate(out): f.save(f"{tmp}/{k:04d}.png")
 run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 run("-framerate", str(FPS), "-i", f"{tmp}/%04d.png", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", outb + ".mp4")
-# GIF straight from the MP4: one 256-colour palette over the whole video
+# GIF part A: everything up to the end of the last crossfade, one shared palette
+cut = bounds[-1] + XF // 2; partA = f"{work}/gifA"; shutil.rmtree(partA, ignore_errors=True); os.makedirs(partA)
+for k in range(cut): os.symlink(f"{tmp}/{k:04d}.png", f"{partA}/{k:04d}.png")
 vf = "fps=15,scale=760:-1:flags=lanczos"
-run("-i", outb + ".mp4", "-vf", vf + ",palettegen=max_colors=256:stats_mode=full", f"{work}/pal.png")
-run("-i", outb + ".mp4", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle", outb + ".gif")
+run("-framerate", str(FPS), "-i", f"{partA}/%04d.png", "-vf", vf + ",palettegen=max_colors=160:stats_mode=diff", f"{work}/pal.png")
+run("-framerate", str(FPS), "-i", f"{partA}/%04d.png", "-i", f"{work}/pal.png", "-lavfi", vf + "[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle", f"{work}/A.gif")
+# part B: the held photo as one frame with its own 256-colour palette, so it is not posterised
+run("-i", f"{tmp}/{cut:04d}.png", "-vf", "scale=760:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a", f"{work}/B.gif")
+hold = (len(out) - cut) * 100 // FPS
+with open(outb + ".gif", "wb") as fo:
+    subprocess.run([os.environ.get("GIFSICLE", "gifsicle"), "--loopcount=forever", f"{work}/A.gif", f"-d{hold}", f"{work}/B.gif"], stdout=fo, check=True)
 print(len(out), "frames", f"{len(out) / FPS:.1f}s", {e: os.path.getsize(outb + e) // 1024 for e in (".mp4", ".gif")}, "KB")
