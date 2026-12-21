@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Prompt-2-Diffusion Ceramics: Text-to-Vase Diffusion for 3D Printing"
+authors:
+  - name: "An-Axolotl"
+type: software
+license: MIT
+repository-code: "https://github.com/An-Axolotl/prompt-2-diffusion-ceramics-generation"
+date-released: "2026-12-21"
+keywords: [diffusion, text-to-3d, 3d-printing, ceramics, vase, clip]
