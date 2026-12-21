@@ -33,8 +33,9 @@ with torch.no_grad():
         xs.append(train.denormalize(x[idx:idx + 1])[0].cpu().numpy()); x0s.append(train.denormalize(x0[idx:idx + 1])[0].cpu().numpy())
         x = sched.step(vg, t, x).prev_sample
 final = train.denormalize(x)[idx].cpu().numpy()
-saved = np.load(f"{HERE}/results/gallery50/maps/11.npy").astype(np.float32)
-print("replay vs saved sample, max |diff|:", float(np.abs(final - saved).max()))
+saved_f = f"{HERE}/results/gallery50/maps/11.npy"                 # optional check against the gallery sample
+if os.path.exists(saved_f):
+    print("replay vs saved sample, max |diff|:", float(np.abs(final - np.load(saved_f).astype(np.float32)).max()))
 np.savez_compressed(f"{out}/traj.npz", xs=np.array(xs), x0s=np.array(x0s), final=final, prompt=P50[10])
 for s, m in enumerate(x0s):                                    # predicted vase at each step (solid preview mesh)
     vasegen.to_mesh_solid(m[:4]).export(f"{out}/steps/s{s:02d}.ply")

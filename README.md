@@ -6,12 +6,12 @@
 
 [![Code](https://img.shields.io/badge/Code-GitHub-282420?style=for-the-badge&logo=github)](https://github.com/An-Axolotl/prompt-2-diffusion-ceramics-generation)
 [![Weights](https://img.shields.io/badge/Weights-v1.0-b06234?style=for-the-badge&logo=pytorch&logoColor=white)](https://github.com/An-Axolotl/prompt-2-diffusion-ceramics-generation/releases/tag/v1.0)
-[![Video](https://img.shields.io/badge/Video-MP4-8a4723?style=for-the-badge&logo=youtube&logoColor=white)](assets/prompt_to_print_v2.mp4)
+[![Video](https://img.shields.io/badge/Video-MP4-8a4723?style=for-the-badge&logo=youtube&logoColor=white)](assets/prompt_to_print_v3.mp4)
 [![License](https://img.shields.io/badge/License-MIT-786f68?style=for-the-badge)](LICENSE)
 
-[Overview](#overview) · [Method](#method) · [Results](#results) · [Real prints](#from-prompt-to-print) · [Quick start](#quick-start) · [Q&A](#questions--answers) · [Citation](#citation)
+[Overview](#overview) · [Method](#method) · [Results](#results) · [Real prints](#from-prompt-to-print) · [Quick start](#quick-start) · [Q&A](#questions--answers)
 
-<img src="assets/prompt_to_print_v2.gif" width="85%" alt="Prompt, diffusion, watertight mesh, 3D print">
+<img src="assets/prompt_to_print_v3.gif" width="85%" alt="Prompt, diffusion, watertight mesh, 3D print">
 
 <sub><i>“Ivory and gold lustre teardrop vase”: prompt, diffusion, watertight mesh, print.</i></sub>
 
@@ -19,15 +19,13 @@
 
 ## Overview
 
-**The key idea?** A vase is a surface of revolution with decoration, so a 2D *cylinder map* (height × angle) describes it. That lets an ordinary image diffusion model generate it, and the map turns directly into a closed, printable mesh.
-
-Type a prompt and get a vase in about one second, ready to slice and print with no mesh repair.
+Turning a written idea into a physical object still requires 3D modelling skill, and most text-to-3D generators produce meshes that are open, self-intersecting or too thin to print. This repository presents a text-to-vase diffusion model that outputs watertight, 3D-printable meshes directly from a prompt. It represents each vase as a 2D cylinder map of height × angle, so a standard image diffusion model, conditioned on CLIP text embeddings, can generate shape, colour and surface relief together. A clean-up stage restores symmetry and draws any requested cut-outs in code, and a signed-distance mesher guarantees a single closed body. The model is trained entirely on 50k procedurally generated, captioned vases. It generates a vase in about one second; all 210 evaluation meshes are watertight, and printed vases needed no mesh repair.
 
 ## Method
 
 <p align="center"><img src="assets/method.png" width="100%" alt="Method pipeline"></p>
 
-<p align="center"><sub>Pipeline: a CLIP text embedding conditions a diffusion UNet on cylinder maps. After clean-up, a watertight mesh is built.</sub></p>
+<p align="center"><sub>One vase followed from prompt to print: CLIP token embeddings condition the diffusion of a cylinder map, which becomes a watertight mesh and a real print. Clean-up is shown on a “horizontal slices” prompt, where code draws the cut-outs.</sub></p>
 
 - **Representation:** a 10 × 128 × 128 cylinder map holding radius, colour, wall mask, interior colour and outer shell.
 - **Model:** a 126M-parameter UNet conditioned on frozen CLIP ViT-L/14, trained with v-prediction. It samples in 50 DPM-Solver++ steps.
@@ -118,16 +116,5 @@ It is fully synthetic. A procedural generator makes 50k vases with captions, so 
 
 ### How are holes and slices made?
 Code draws them after diffusion, and only when the prompt asks for them, so walls stay solid by default.
-
-## Citation
-
-```bibtex
-@misc{prompt2diffusionceramics2026,
-  title        = {Prompt-2-Diffusion Ceramics: Text-to-Vase Diffusion for 3D Printing},
-  author       = {An-Axolotl},
-  year         = {2026},
-  howpublished = {\url{https://github.com/An-Axolotl/prompt-2-diffusion-ceramics-generation}}
-}
-```
 
 <div align="center"><sub>Released under the MIT License. Text conditioning uses OpenAI CLIP ViT-L/14; sampling uses DPM-Solver++ via 🤗 Diffusers.</sub></div>
