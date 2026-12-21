@@ -1,12 +1,12 @@
 # Prompt-to-Diffusion Ceramics Generation
 
-Text prompt 2 biffusion >> 3D-printable vase 
+Prompt 2 Diffusion : 3D-printable vases from user asks
 
 <p align="center">
   <img src="assets/prompt_to_print_v2.gif" width="760" alt="Prompt, diffusion, watertight mesh, 3D print">
 </p>
 
-*"ivory and gold lustre teardrop vase"*: generated, meshed to a 200 mm STL and printed in PLA. The video replays that sample's actual run and ends on the printed vases ([MP4](assets/prompt_to_print_v2.mp4)).
+*"ivory and gold lustre teardrop vase"*: generated sim2real vases from user prompt example ([MP4](assets/prompt_to_print_v2.mp4)).
 
 <p align="center">
   <img src="assets/examples.png" width="900" alt="Example prompts and generated vases">
@@ -27,7 +27,7 @@ Text prompt 2 biffusion >> 3D-printable vase
 
 - **Representation:** each vase is a 10 × 128 × 128 cylinder map over height and angle. Its channels are radius, colour, wall mask, interior colour and outer shell.
 - **Model:** a 126M-parameter UNet conditioned on frozen CLIP ViT-L/14 text embeddings, trained with v-prediction. It samples in 50 DPM-Solver++ steps, about 1 s per vase.
-- **Clean-up:** symmetry is restored and noise is smoothed while ribs and ridges are kept. Handles are removed. Hole patterns (slices, spirals, motifs) are drawn by code, only when the prompt asks for them.
+- **Clean-up:** symmetry is restored and noise is smoothed while ribs and ridges are kept. Hole patterns (slices, spirals, motifs) are drawn by code after for decor.
 
 ## Training data
 
@@ -39,10 +39,10 @@ The training data is fully synthetic. A procedural generator (`vasegen.py`) make
   - Solid vases are stitched into one closed surface.
   - Vases with openings are meshed by marching cubes on a signed-distance field of the wall. The wall thickness accounts for slope, so it never gets too thin to mesh.
   - A connectivity check rejects any cut-out pattern that would leave loose pieces.
-- **By test:** every mesh is checked to be watertight, have positive volume and be a single body.
+- **Verification Tests:** all meshes are checked to be watertight, have positive volume using a single body.
   - 210/210 evaluation meshes passed.
   - 86/86 passed after clean-up.
-  - The printed vase needed no repair.
+  - The printed vase needed no clean up or repair after.
 
 ## Usage
 
