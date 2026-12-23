@@ -1,6 +1,6 @@
 <div align="center">
 
-# Prompt-2-Diffusion Ceramics
+# Latent Clay
 
 ### Text-to-vase diffusion that outputs watertight, 3D-printable meshes
 
@@ -19,7 +19,7 @@
 
 ## Overview
 
-Turning a written idea into a physical object still requires 3D modelling skill, and most text-to-3D generators produce meshes that are open, self-intersecting or too thin to print. This repository presents a text-to-vase diffusion model that outputs watertight, 3D-printable meshes directly from a prompt. It represents each vase as a 2D cylinder map of height × angle, so a standard image diffusion model, conditioned on CLIP text embeddings, can generate shape, colour and surface relief together. A clean-up stage restores symmetry and draws any requested cut-outs in code, and a signed-distance mesher guarantees a single closed body. The model is trained entirely on 50k procedurally generated, captioned vases. It generates a vase in about one second; all 210 evaluation meshes are watertight, and printed vases needed no mesh repair.
+Turning a written idea into a physical object still requires 3D modelling skill, and most text-to-3D generators produce meshes that are open, self-intersecting or too thin to print. Latent Clay is a text-to-vase diffusion model that outputs watertight, 3D-printable meshes directly from a prompt. It represents each vase as a 2D cylinder map of height × angle, so a standard image diffusion model, conditioned on CLIP text embeddings, can generate shape, colour and surface relief together. A clean-up stage restores symmetry and draws any requested cut-outs in code, and a signed-distance mesher guarantees a single closed body. The model is trained entirely on 50k procedurally generated, captioned vases. It generates a vase in about one second; all 210 evaluation meshes are watertight, and printed vases needed no mesh repair.
 
 ## Method
 
